@@ -1,6 +1,6 @@
 ---
 name: transcribe-lecture-notes
-description: Use when turning hse_ts_course lecture or seminar videos/audio and PDF materials into raw transcriptions and cleaned markdown notes by extracting audio, transcribing sequentially through OpenAI or an OpenAI-compatible API, visually checking PDF pages, and validating LaTeX.
+description: Use when turning hse_ts_course lecture or seminar videos/audio and PDF materials into raw transcriptions and cleaned markdown notes by extracting audio, transcribing sequentially through an OpenAI-compatible API, visually checking PDF pages, and validating LaTeX.
 ---
 
 # Transcribe Lecture Notes
@@ -54,19 +54,18 @@ Load `.env` from the repository root before running `uv` commands. Helper script
 set -a && source "$REPO_DIR/.env" && set +a
 ```
 
-Provider selection is deterministic:
+Transcription requires a single OpenAI-compatible Audio API. Configure these variables in the repository's `.env` using `.env.example` as a template.
 
-1. If `OPENAI_API_KEY` is set, use OpenAI Audio Transcriptions with `OPENAI_TRANSCRIBE_MODEL`.
-2. Otherwise, if `CIB_LLM_API_KEY` or `LLM_API_KEY` is set, use the CIB LLM API fallback with:
-   - `CIB_LLM_BASE_URL` or `LLM_API_BASE_URL`
-   - `CIB_LLM_TRANSCRIBE_MODEL` or `LLM_TRANSCRIBE_MODEL`
-   - `CIB_LLM_TRANSCRIBE_MAX_REQUEST_SECONDS` or `LLM_TRANSCRIBE_MAX_REQUEST_SECONDS` for the per-request audio duration limit; default is `3600`
-   - `CIB_LLM_TRANSCRIBE_CHUNK_SECONDS` or `LLM_TRANSCRIBE_CHUNK_SECONDS` to override local chunk length; defaults to the same value as the CIB duration limit
-3. Otherwise use a custom OpenAI-compatible Audio API from `OPENAI_COMPATIBLE_API_KEY`, `OPENAI_COMPATIBLE_BASE_URL`, and `OPENAI_COMPATIBLE_TRANSCRIBE_MODEL`.
-4. If no provider is configured, stop with a clear error. Do not ask the user to paste keys in chat.
+- `OPENAI_COMPATIBLE_API_KEY` authenticates requests.
+- `OPENAI_COMPATIBLE_BASE_URL` sets the API root, including any version prefix such as `/v1`. A trailing `/audio/transcriptions` is also accepted.
+- `OPENAI_COMPATIBLE_TRANSCRIBE_MODEL` selects the transcription model.
 
-Set request defaults in `.env`, especially `LECTURE_TRANSCRIBE_LANGUAGE` and `LECTURE_TRANSCRIBE_RESPONSE_FORMAT`.
-For CIB LLM API, batch transcription automatically uses one-hour chunks. Override with `--cib-max-request-seconds` or `--cib-chunk-seconds` only when that deployment's limit differs.
+If any required value is missing, stop and identify the missing variable. Do not ask the user to paste keys in chat.
+The OpenAI SDK sends requests only to the configured endpoint. There is no default provider.
+Set optional request defaults with `LECTURE_TRANSCRIBE_LANGUAGE` and `LECTURE_TRANSCRIBE_RESPONSE_FORMAT`.
+
+By default, files larger than 25 MiB are split into 600-second chunks.
+For servers with a duration limit, pass `--max-request-seconds` to the pipeline or the audio script. The default chunk length is shortened to that limit when necessary. Use `--chunk-seconds` to set it explicitly.
 
 ## Workflow
 
@@ -148,7 +147,7 @@ uv run --with openai python "$TRANSCRIBE_NOTES_DIR/scripts/lecture_pipeline.py" 
 ## Helper Scripts
 
 - `lecture_pipeline.py`: resolves lecture or seminar assets and optionally extracts audio, transcribes, renders PDFs, and validates a final markdown file.
-- `transcribe_audio.py`: provider-aware sequential transcription with local ffmpeg chunking for large files.
+- `transcribe_audio.py`: sequential transcription through the configured OpenAI-compatible endpoint with local ffmpeg chunking for large files.
 - `render_pdf_pages.py`: renders PDFs to temporary PNG page images.
 - `validate_markdown.py`: checks Markdown parsing and LaTeX delimiter/braces sanity.
 

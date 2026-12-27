@@ -91,19 +91,19 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--audio-format", choices=["m4a", "mp3", "wav"], default="m4a")
     parser.add_argument("--language", default=None)
     parser.add_argument(
-        "--cib-max-request-seconds",
+        "--max-request-seconds",
         type=int,
         default=None,
         help=(
-            "CIB LLM API maximum audio duration per transcription request. "
+            "Maximum audio duration per transcription request. "
             "Forwarded only to the transcription step."
         ),
     )
     parser.add_argument(
-        "--cib-chunk-seconds",
+        "--chunk-seconds",
         type=int,
         default=None,
-        help="Seconds per local ffmpeg chunk for CIB LLM API transcription.",
+        help="Seconds per local ffmpeg chunk for transcription.",
     )
     return parser.parse_args()
 
@@ -440,12 +440,12 @@ def run_transcribe(repo: Path, jobs: list[LectureJob], args: argparse.Namespace)
         ]
         if args.language:
             command.extend(["--language", args.language])
-        if args.cib_max_request_seconds is not None:
+        if args.max_request_seconds is not None:
             command.extend(
-                ["--cib-max-request-seconds", str(args.cib_max_request_seconds)]
+                ["--max-request-seconds", str(args.max_request_seconds)]
             )
-        if args.cib_chunk_seconds is not None:
-            command.extend(["--cib-chunk-seconds", str(args.cib_chunk_seconds)])
+        if args.chunk_seconds is not None:
+            command.extend(["--chunk-seconds", str(args.chunk_seconds)])
         if args.overwrite:
             command.append("--overwrite")
         if args.dry_run:
