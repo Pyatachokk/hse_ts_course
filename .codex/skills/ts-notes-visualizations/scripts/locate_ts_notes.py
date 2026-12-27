@@ -1,31 +1,19 @@
 #!/usr/bin/env -S uv run python
-"""Locate the newest hse_ts_course lectures/ts_notes tree."""
+"""Locate the shared ts_notes tree at the hse_ts_course repository root."""
 
 from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
-from typing import Any
 
 
 DEFAULT_REPO = Path("/Users/mzekhov/Projects/hse_ts_course")
-PERIOD_RE = re.compile(r"^(20\d{2})-(spring|fall)$")
-TERM_RANK = {"spring": 1, "fall": 2}
 
 
 class LocateError(RuntimeError):
     """User-facing error for invalid notes discovery state."""
-
-
-def _period_sort_key(path: Path) -> tuple[int, int, str]:
-    match = PERIOD_RE.match(path.name)
-    if not match:
-        raise LocateError(f"not a period directory: {path}")
-    year, term = match.groups()
-    return int(year), TERM_RANK[term], path.name
 
 
 def find_repo(repo: str | Path | None = None) -> Path:
@@ -38,37 +26,21 @@ def find_repo(repo: str | Path | None = None) -> Path:
     return repo_path
 
 
-def find_periods(repo: Path) -> list[Path]:
-    periods: list[Path] = []
-    for child in repo.iterdir():
-        if not child.is_dir() or not PERIOD_RE.match(child.name):
-            continue
-        if (child / "lectures" / "ts_notes" / "ts_notes.tex").is_file():
-            periods.append(child)
-    return sorted(periods, key=_period_sort_key)
-
-
 def locate_ts_notes(repo: str | Path | None = None) -> dict[str, str]:
     repo_path = find_repo(repo)
-    periods = find_periods(repo_path)
-    if not periods:
-        raise LocateError(
-            "no 20??-spring/fall directory with lectures/ts_notes/ts_notes.tex "
-            f"found under {repo_path}"
-        )
+    ts_notes_dir = repo_path / "ts_notes"
+    main_tex = ts_notes_dir / "ts_notes.tex"
+    if not main_tex.is_file():
+        raise LocateError(f"notes file not found: {main_tex}")
 
-    period_dir = periods[-1]
-    ts_notes_dir = period_dir / "lectures" / "ts_notes"
     chapters_dir = ts_notes_dir / "chapters"
     images_dir = chapters_dir / "images"
     images_code_dir = chapters_dir / "images_code"
 
     return {
         "repo_dir": str(repo_path),
-        "period_name": period_dir.name,
-        "period_dir": str(period_dir),
         "ts_notes_dir": str(ts_notes_dir),
-        "main_tex": str(ts_notes_dir / "ts_notes.tex"),
+        "main_tex": str(main_tex),
         "chapters_dir": str(chapters_dir),
         "images_dir": str(images_dir),
         "images_code_dir": str(images_code_dir),
@@ -78,8 +50,6 @@ def locate_ts_notes(repo: str | Path | None = None) -> dict[str, str]:
 def _print_text(data: dict[str, str]) -> None:
     for key in (
         "repo_dir",
-        "period_name",
-        "period_dir",
         "ts_notes_dir",
         "chapters_dir",
         "images_dir",

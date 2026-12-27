@@ -2,7 +2,7 @@
 
 ## Editing `ts_notes`
 
-In `*/lectures/ts_notes/chapters/*.tex`, keep prose easy to edit in diffs:
+In `ts_notes/chapters/*.tex`, keep prose easy to edit in diffs:
 put each new sentence on a new physical line in the `.tex` file.
 Do not reflow whole paragraphs into single long lines.
 For Russian-language prose, use Russian guillemets (`«ёлочки»`) for quotation marks.

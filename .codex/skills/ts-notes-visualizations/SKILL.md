@@ -1,25 +1,25 @@
 ---
 name: ts-notes-visualizations
-description: Use when creating, adding, drawing, editing, regenerating, or inserting Plotly visualizations for the hse_ts_course time-series lecture notes in lectures/ts_notes.
+description: Use when creating, adding, drawing, editing, regenerating, or inserting Plotly visualizations for the hse_ts_course time-series lecture notes in ts_notes/ at the repository root.
 ---
 
 # TS Notes Visualizations
 
-This skill creates and edits figures for `/Users/mzekhov/Projects/hse_ts_course/*/lectures/ts_notes`.
+This skill creates and edits figures for `ts_notes/`.
 
 ## Workflow
 
 1. Locate the active notes tree:
 
 ```bash
-SKILL_DIR="${CODEX_HOME:-$HOME/.codex}/skills/ts-notes-visualizations"
+SKILL_DIR="$(git rev-parse --show-toplevel)/.codex/skills/ts-notes-visualizations"
 uv run python "$SKILL_DIR/scripts/locate_ts_notes.py" --format json
 ```
 
 2. For a new figure, get naming and chapter context:
 
 ```bash
-SKILL_DIR="${CODEX_HOME:-$HOME/.codex}/skills/ts-notes-visualizations"
+SKILL_DIR="$(git rev-parse --show-toplevel)/.codex/skills/ts-notes-visualizations"
 uv run python "$SKILL_DIR/scripts/visualization_context.py" --mode new --chapter 03_ETS --slug english_snake_slug
 ```
 
@@ -32,7 +32,7 @@ uv run /absolute/path/to/chapters/images_code/<name>.py
 4. Run the script, then insert the figure in the target chapter:
 
 ```bash
-SKILL_DIR="${CODEX_HOME:-$HOME/.codex}/skills/ts-notes-visualizations"
+SKILL_DIR="$(git rev-parse --show-toplevel)/.codex/skills/ts-notes-visualizations"
 uv run python "$SKILL_DIR/scripts/insert_figure.py" \
   --chapter 03_ETS \
   --image 03_ETS_06_english_snake_slug.png \
@@ -45,7 +45,7 @@ uv run python "$SKILL_DIR/scripts/insert_figure.py" \
 5. Validate:
 
 ```bash
-SKILL_DIR="${CODEX_HOME:-$HOME/.codex}/skills/ts-notes-visualizations"
+SKILL_DIR="$(git rev-parse --show-toplevel)/.codex/skills/ts-notes-visualizations"
 uv run python "$SKILL_DIR/scripts/validate_visualization.py" \
   --chapter 03_ETS \
   --code 03_ETS_06_english_snake_slug.py \
@@ -84,7 +84,7 @@ Inside `enumerate` or `itemize`, preserve the surrounding indentation. Use `\tex
 For edits, first run:
 
 ```bash
-SKILL_DIR="${CODEX_HOME:-$HOME/.codex}/skills/ts-notes-visualizations"
+SKILL_DIR="$(git rev-parse --show-toplevel)/.codex/skills/ts-notes-visualizations"
 uv run python "$SKILL_DIR/scripts/visualization_context.py" --mode edit --image <name>.png
 ```
 
@@ -92,7 +92,7 @@ Read the existing `.py` and view the existing PNG before changing anything. Make
 
 ## Defaults
 
-- The active period is the newest `20??-spring` or `20??-fall` directory containing `lectures/ts_notes/ts_notes.tex`.
+- All years share `ts_notes/ts_notes.tex` at the repository root.
 - Captions and axis labels should be Russian unless the user asks otherwise.
 - Legend labels, plot titles, subplot titles, and axis titles must start with a capital letter.
 - File slugs are English `snake_case`.
